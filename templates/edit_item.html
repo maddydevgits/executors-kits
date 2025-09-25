@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Item - Fridge Tracker{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-white shadow rounded-lg">
+        <div class="px-4 py-5 sm:p-6">
+            <h1 class="text-2xl font-bold text-gray-900 mb-6">
+                <i class="fas fa-edit mr-2 text-primary-600"></i>Edit Item
+            </h1>
+            
+            <form method="POST" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Item Name -->
+                    <div class="md:col-span-2">
+                        <label for="name" class="block text-sm font-medium text-gray-700">Item Name</label>
+                        <input type="text" id="name" name="name" value="{{ item.name }}" required
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                               placeholder="e.g., Milk, Apples, Cheese">
+                    </div>
+
+                    <!-- Quantity -->
+                    <div>
+                        <label for="quantity" class="block text-sm font-medium text-gray-700">Quantity</label>
+                        <input type="number" id="quantity" name="quantity" step="0.1" value="{{ item.quantity }}" required
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                               placeholder="1.5">
+                    </div>
+
+                    <!-- Unit -->
+                    <div>
+                        <label for="unit" class="block text-sm font-medium text-gray-700">Unit</label>
+                        <select id="unit" name="unit" required
+                                class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                            <option value="">Select unit</option>
+                            <option value="kg" {% if item.unit == 'kg' %}selected{% endif %}>Kilograms (kg)</option>
+                            <option value="g" {% if item.unit == 'g' %}selected{% endif %}>Grams (g)</option>
+                            <option value="liters" {% if item.unit == 'liters' %}selected{% endif %}>Liters</option>
+                            <option value="ml" {% if item.unit == 'ml' %}selected{% endif %}>Milliliters (ml)</option>
+                            <option value="pieces" {% if item.unit == 'pieces' %}selected{% endif %}>Pieces</option>
+                            <option value="packages" {% if item.unit == 'packages' %}selected{% endif %}>Packages</option>
+                            <option value="boxes" {% if item.unit == 'boxes' %}selected{% endif %}>Boxes</option>
+                        </select>
+                    </div>
+
+                    <!-- Expiry Date -->
+                    <div>
+                        <label for="expiry_date" class="block text-sm font-medium text-gray-700">Expiry Date</label>
+                        <input type="date" id="expiry_date" name="expiry_date" value="{{ item.expiry_date.strftime('%Y-%m-%d') }}" required
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                    </div>
+
+                    <!-- RFID Tag -->
+                    <div>
+                        <label for="rfid_tag" class="block text-sm font-medium text-gray-700">RFID Tag ID (Optional)</label>
+                        <input type="text" id="rfid_tag" name="rfid_tag" value="{{ item.rfid_tag or '' }}"
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                               placeholder="e.g., 1234567890">
+                        <p class="mt-1 text-sm text-gray-500">Leave empty if no RFID tag is attached</p>
+                    </div>
+
+                    <!-- Weight Threshold -->
+                    <div>
+                        <label for="weight_threshold" class="block text-sm font-medium text-gray-700">Weight Threshold (Optional)</label>
+                        <input type="number" id="weight_threshold" name="weight_threshold" step="0.1" value="{{ item.weight_threshold or '' }}"
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                               placeholder="0.5">
+                        <p class="mt-1 text-sm text-gray-500">Minimum weight to trigger low quantity alert (in kg)</p>
+                    </div>
+                </div>
+
+                <!-- Current Status Display -->
+                <div class="bg-gray-50 rounded-md p-4">
+                    <h3 class="text-sm font-medium text-gray-900 mb-2">Current Status</h3>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <span class="text-gray-500">Days until expiry:</span>
+                            <span class="font-medium {% if item.days_until_expiry < 0 %}text-red-600{% elif item.days_until_expiry <= 3 %}text-yellow-600{% else %}text-green-600{% endif %}">
+                                {{ item.days_until_expiry }}
+                            </span>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">Current weight:</span>
+                            <span class="font-medium">{{ item.current_weight or 'N/A' }} kg</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="flex justify-end space-x-3 pt-6 border-t border-gray-200">
+                    <a href="{{ url_for('dashboard') }}" 
+                       class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                        <i class="fas fa-times mr-2"></i>Cancel
+                    </a>
+                    <button type="submit" 
+                            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                        <i class="fas fa-save mr-2"></i>Update Item
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
