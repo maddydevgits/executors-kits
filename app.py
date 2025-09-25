@@ -53,12 +53,24 @@ class RFIDTag(db.Model):
     description = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
+class SensorData(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    temperature = db.Column(db.Float, nullable=False)
+    humidity = db.Column(db.Float, nullable=False)
+    gas_level = db.Column(db.Integer, nullable=False)
+    alert_active = db.Column(db.Boolean, default=False)
+    timestamp = db.Column(db.DateTime, default=datetime.utcnow)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    
+    # Relationship
+    user = db.relationship('User', backref='sensor_readings')
+
 # Authentication routes
 @app.route('/')
 def index():
     if 'user_id' in session:
         return redirect(url_for('dashboard'))
-    return redirect(url_for('login'))
+    return render_template('home.html')
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
@@ -134,11 +146,23 @@ def dashboard():
     # Get items sorted by expiry date
     sorted_items = sorted(fridge_items, key=lambda x: x.expiry_date)
     
+    # Get latest sensor data
+    latest_sensor = SensorData.query.filter_by(user_id=user_id).order_by(SensorData.timestamp.desc()).first()
+    
+    sensor_data = {
+        'temperature': latest_sensor.temperature if latest_sensor else 0.0,
+        'humidity': latest_sensor.humidity if latest_sensor else 0.0,
+        'gas_level': latest_sensor.gas_level if latest_sensor else 0,
+        'alert_active': latest_sensor.alert_active if latest_sensor else False,
+        'timestamp': latest_sensor.timestamp if latest_sensor else None
+    }
+    
     return render_template('dashboard.html', 
                          fridge_items=sorted_items,
                          total_items=total_items,
                          expiring_soon=expiring_soon,
-                         expired_items=expired_items)
+                         expired_items=expired_items,
+                         sensor_data=sensor_data)
 
 @app.route('/add_item', methods=['GET', 'POST'])
 def add_item():
@@ -308,6 +332,73 @@ def dashboard_data():
             }
             for item in expiring_items[:5]  # Limit to 5 items for LCD
         ]
+    })
+
+@app.route('/api/sensor_data', methods=['POST'])
+def sensor_data():
+    """API endpoint for ESP32 to send sensor data"""
+    data = request.get_json()
+    
+    if not data or 'temperature' not in data or 'humidity' not in data or 'gas_level' not in data:
+        return jsonify({'error': 'Missing required sensor fields'}), 400
+    
+    temperature = float(data['temperature'])
+    humidity = float(data['humidity'])
+    gas_level = int(data['gas_level'])
+    alert_active = data.get('alert_active', False)
+    
+    # Get the first user for ESP32 (since ESP32 doesn't have session)
+    user = User.query.first()
+    if not user:
+        return jsonify({'error': 'No users found'}), 404
+    
+    # Store sensor data
+    sensor_reading = SensorData(
+        temperature=temperature,
+        humidity=humidity,
+        gas_level=gas_level,
+        alert_active=alert_active,
+        user_id=user.id
+    )
+    
+    db.session.add(sensor_reading)
+    db.session.commit()
+    
+    return jsonify({
+        'success': True,
+        'message': 'Sensor data stored successfully',
+        'temperature': temperature,
+        'humidity': humidity,
+        'gas_level': gas_level,
+        'alert_active': alert_active
+    })
+
+@app.route('/api/latest_sensor_data')
+def latest_sensor_data():
+    """API endpoint to get latest sensor data for dashboard"""
+    if 'user_id' not in session:
+        return jsonify({'error': 'Authentication required'}), 401
+    
+    user_id = session['user_id']
+    
+    # Get latest sensor reading for the user
+    latest_sensor = SensorData.query.filter_by(user_id=user_id).order_by(SensorData.timestamp.desc()).first()
+    
+    if not latest_sensor:
+        return jsonify({
+            'temperature': 0.0,
+            'humidity': 0.0,
+            'gas_level': 0,
+            'alert_active': False,
+            'timestamp': None
+        })
+    
+    return jsonify({
+        'temperature': latest_sensor.temperature,
+        'humidity': latest_sensor.humidity,
+        'gas_level': latest_sensor.gas_level,
+        'alert_active': latest_sensor.alert_active,
+        'timestamp': latest_sensor.timestamp.isoformat()
     })
 
 if __name__ == '__main__':

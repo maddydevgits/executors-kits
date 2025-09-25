@@ -4,6 +4,7 @@
 #include <LiquidCrystal_I2C.h>
 #include <MFRC522.h>
 #include "HX711.h"
+#include <DHT.h>
 
 // WiFi credentials
 const char* ssid = "ACTFIBERNET";
@@ -17,17 +18,36 @@ String serverUrl = "http://192.168.0.107:4002";
 #define HX711_SCK_PIN 13     // Clock pin for HX711
 #define RFID_SS_PIN 5      // Slave Select pin for RFID
 #define RFID_RST_PIN 4     // Reset pin for RFID
+#define DHT_PIN 14         // DHT11 data pin
+#define GAS_SENSOR_PIN 34  // Gas sensor analog pin
+#define LED_PIN 2          // LED for alerts
+#define BUZZER_PIN 15      // Buzzer for alerts
+
+// DHT11 configuration
+#define DHT_TYPE DHT11
 
 // Initialize components
 HX711 scale;
 MFRC522 mfrc522(RFID_SS_PIN, RFID_RST_PIN);
 LiquidCrystal_I2C lcd(0x27, 16, 2);  // I2C address, columns, rows
+DHT dht(DHT_PIN, DHT_TYPE);
 
 // Global variables
 String lastRfidTag = "";
 float lastWeight = 0.0;
 unsigned long lastUpdate = 0;
 const unsigned long updateInterval = 5000;  // Update every 5 seconds
+
+// Sensor data
+float temperature = 0.0;
+float humidity = 0.0;
+int gasLevel = 0;
+bool alertActive = false;
+
+// Thresholds
+const float TEMP_THRESHOLD = 28.0;    // Temperature above 8°C indicates fridge issue
+const float HUMIDITY_THRESHOLD = 80.0; // Humidity above 80% indicates moisture
+const int GAS_THRESHOLD = 300;       // Gas level above 300 indicates spoiled food
 
 void setup() {
   Serial.begin(115200);
@@ -48,6 +68,15 @@ void setup() {
   scale.begin(HX711_DOUT_PIN, HX711_SCK_PIN);
   scale.set_scale(2280.f);  // Calibration factor - adjust as needed
   scale.tare();             // Reset scale to zero
+
+  // Initialize DHT11
+  dht.begin();
+
+  // Initialize alert pins
+  pinMode(LED_PIN, OUTPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
+  digitalWrite(LED_PIN, LOW);
+  digitalWrite(BUZZER_PIN, LOW);
 
   // Connect to WiFi
   WiFi.begin(ssid, password);
@@ -74,6 +103,15 @@ void setup() {
 }
 
 void loop() {
+  // Read DHT11 sensor
+  readDHT11();
+  
+  // Read gas sensor
+  readGasSensor();
+  
+  // Check for alerts
+  checkAlerts();
+
   // Check for RFID tag
   if (mfrc522.PICC_IsNewCardPresent() && mfrc522.PICC_ReadCardSerial()) {
     String rfidTag = "";
@@ -114,6 +152,7 @@ void loop() {
   // Periodic dashboard data fetch
   if (millis() - lastUpdate > updateInterval) {
     fetchDashboardData();
+    sendSensorData();  // Send DHT11 and gas sensor data
     lastUpdate = millis();
   }
 
@@ -280,4 +319,92 @@ void calibrateScale() {
   scale.tare();
 
   Serial.println("Calibration complete!");
+}
+
+// DHT11 sensor reading function
+void readDHT11() {
+  temperature = dht.readTemperature();
+  humidity = dht.readHumidity();
+  
+  if (isnan(temperature) || isnan(humidity)) {
+    Serial.println("Failed to read from DHT sensor!");
+    return;
+  }
+  
+  Serial.println("Temperature: " + String(temperature) + "°C, Humidity: " + String(humidity) + "%");
+}
+
+// Gas sensor reading function
+void readGasSensor() {
+  gasLevel = analogRead(GAS_SENSOR_PIN);
+  Serial.println("Gas Level: " + String(gasLevel));
+}
+
+// Check for alerts based on sensor readings
+void checkAlerts() {
+  bool shouldAlert = false;
+  String alertMessage = "";
+  
+  if (temperature > TEMP_THRESHOLD) {
+    shouldAlert = true;
+    alertMessage = "HIGH TEMP!";
+  }
+  
+  if (humidity > HUMIDITY_THRESHOLD) {
+    shouldAlert = true;
+    alertMessage = "HIGH HUMIDITY!";
+  }
+  
+  if (gasLevel > GAS_THRESHOLD) {
+    shouldAlert = true;
+    alertMessage = "SPOILED FOOD!";
+  }
+  
+  if (shouldAlert && !alertActive) {
+    alertActive = true;
+    digitalWrite(LED_PIN, HIGH);
+    digitalWrite(BUZZER_PIN, HIGH);
+    
+    // Update display with alert
+    lcd.clear();
+    lcd.setCursor(0, 0);
+    lcd.print("ALERT!");
+    lcd.setCursor(0, 1);
+    lcd.print(alertMessage);
+    
+    Serial.println("ALERT: " + alertMessage);
+  } else if (!shouldAlert && alertActive) {
+    alertActive = false;
+    digitalWrite(LED_PIN, LOW);
+    digitalWrite(BUZZER_PIN, LOW);
+  }
+}
+
+// Send sensor data to server
+void sendSensorData() {
+  if (WiFi.status() == WL_CONNECTED) {
+    HTTPClient http;
+    http.begin(serverUrl + "/api/sensor_data");
+    http.addHeader("Content-Type", "application/json");
+
+    DynamicJsonDocument doc(1024);
+    doc["temperature"] = temperature;
+    doc["humidity"] = humidity;
+    doc["gas_level"] = gasLevel;
+    doc["alert_active"] = alertActive;
+
+    String jsonString;
+    serializeJson(doc, jsonString);
+
+    int httpResponseCode = http.POST(jsonString);
+
+    if (httpResponseCode > 0) {
+      String response = http.getString();
+      Serial.println("Sensor data sent: " + response);
+    } else {
+      Serial.println("Sensor data send failed: " + String(httpResponseCode));
+    }
+
+    http.end();
+  }
 }

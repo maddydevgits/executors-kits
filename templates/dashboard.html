@@ -15,7 +15,7 @@
     </div>
 
     <!-- Statistics Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         <div class="bg-white overflow-hidden shadow rounded-lg">
             <div class="p-5">
                 <div class="flex items-center">
@@ -65,17 +65,113 @@
         </div>
     </div>
 
+    <!-- Sensor Data Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-thermometer-half text-blue-500 text-2xl"></i>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Temperature</dt>
+                            <dd class="text-lg font-medium text-gray-900" data-sensor="temperature">{{ "%.1f"|format(sensor_data.temperature) }}°C</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-tint text-blue-500 text-2xl"></i>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Humidity</dt>
+                            <dd class="text-lg font-medium text-gray-900" data-sensor="humidity">{{ "%.1f"|format(sensor_data.humidity) }}%</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-wind text-orange-500 text-2xl"></i>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Gas Level</dt>
+                            <dd class="text-lg font-medium text-gray-900" data-sensor="gas">{{ sensor_data.gas_level }}</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        {% if sensor_data.alert_active %}
+                            <i class="fas fa-exclamation-triangle text-red-500 text-2xl"></i>
+                        {% else %}
+                            <i class="fas fa-check-circle text-green-500 text-2xl"></i>
+                        {% endif %}
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Alert Status</dt>
+                            <dd class="text-lg font-medium {% if sensor_data.alert_active %}text-red-600{% else %}text-green-600{% endif %}" data-sensor="alert">
+                                {% if sensor_data.alert_active %}ACTIVE{% else %}NORMAL{% endif %}
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Banner -->
+    {% if sensor_data.alert_active %}
+    <div class="bg-red-50 border-l-4 border-red-400 p-4">
+        <div class="flex">
+            <div class="flex-shrink-0">
+                <i class="fas fa-exclamation-triangle text-red-400"></i>
+            </div>
+            <div class="ml-3">
+                <p class="text-sm text-red-700">
+                    <strong>Alert!</strong> 
+                    {% if sensor_data.temperature > 8.0 %}
+                        High temperature detected ({{ "%.1f"|format(sensor_data.temperature) }}°C)
+                    {% elif sensor_data.humidity > 80.0 %}
+                        High humidity detected ({{ "%.1f"|format(sensor_data.humidity) }}%)
+                    {% elif sensor_data.gas_level > 300 %}
+                        Gas level elevated ({{ sensor_data.gas_level }}) - Possible spoiled food
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
     <!-- Quick Actions -->
     <div class="bg-white shadow rounded-lg">
         <div class="px-4 py-5 sm:p-6">
             <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Quick Actions</h3>
-            <div class="flex flex-wrap gap-4">
+            <div class="flex flex-col sm:flex-row gap-4">
                 <a href="{{ url_for('add_item') }}" 
-                   class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                   class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
                     <i class="fas fa-plus mr-2"></i>Add New Item
                 </a>
                 <button onclick="refreshData()" 
-                        class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                        class="inline-flex items-center justify-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
                     <i class="fas fa-sync-alt mr-2"></i>Refresh Data
                 </button>
             </div>
@@ -88,7 +184,8 @@
             <h3 class="text-lg leading-6 font-medium text-gray-900">Fridge Items</h3>
             <p class="mt-1 max-w-2xl text-sm text-gray-500">All items in your fridge with expiry information</p>
         </div>
-        <div class="overflow-x-auto">
+        <!-- Desktop Table -->
+        <div class="hidden lg:block overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                     <tr>
@@ -163,7 +260,68 @@
                 </tbody>
             </table>
         </div>
-    </div>
+
+        <!-- Mobile Card Layout -->
+        <div class="lg:hidden">
+            {% for item in fridge_items %}
+            <div class="border-b border-gray-200 p-4">
+                <div class="flex justify-between items-start mb-2">
+                    <h3 class="text-lg font-medium text-gray-900">{{ item.name }}</h3>
+                    <div class="flex space-x-2">
+                        <a href="{{ url_for('edit_item', item_id=item.id) }}" 
+                           class="text-primary-600 hover:text-primary-900">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="{{ url_for('delete_item', item_id=item.id) }}" 
+                           onclick="return confirm('Are you sure you want to delete this item?')"
+                           class="text-red-600 hover:text-red-900">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <span class="text-gray-500">Quantity:</span>
+                        <span class="font-medium">{{ item.quantity }} {{ item.unit }}</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-500">Expiry:</span>
+                        <span class="font-medium">{{ item.expiry_date.strftime('%m/%d') }}</span>
+                    </div>
+                </div>
+                
+                <div class="mt-2 flex items-center justify-between">
+                    <div>
+                        {% if item.is_expired %}
+                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+                                <i class="fas fa-times-circle mr-1"></i>Expired
+                            </span>
+                        {% elif item.is_expiring_soon %}
+                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                <i class="fas fa-exclamation-triangle mr-1"></i>{{ item.days_until_expiry }} days
+                            </span>
+                        {% else %}
+                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                <i class="fas fa-check-circle mr-1"></i>{{ item.days_until_expiry }} days
+                            </span>
+                        {% endif %}
+                    </div>
+                    
+                    {% if item.rfid_tag %}
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                            <i class="fas fa-tag mr-1"></i>{{ item.rfid_tag }}
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="p-6 text-center text-gray-500">
+                <i class="fas fa-inbox text-4xl mb-2"></i>
+                <p>No items in your fridge yet. <a href="{{ url_for('add_item') }}" class="text-primary-600 hover:text-primary-500">Add your first item</a></p>
+            </div>
+            {% endfor %}
+        </div>
 </div>
 
 <script>
@@ -171,9 +329,33 @@ function refreshData() {
     location.reload();
 }
 
-// Auto-refresh every 30 seconds
+// Auto-refresh sensor data every 10 seconds
 setInterval(function() {
-    // You could implement AJAX refresh here if needed
-}, 30000);
+    fetch('/api/latest_sensor_data')
+        .then(response => response.json())
+        .then(data => {
+            if (data.temperature !== undefined) {
+                // Update temperature display
+                document.querySelector('[data-sensor="temperature"]').textContent = data.temperature.toFixed(1) + '°C';
+                
+                // Update humidity display
+                document.querySelector('[data-sensor="humidity"]').textContent = data.humidity.toFixed(1) + '%';
+                
+                // Update gas level display
+                document.querySelector('[data-sensor="gas"]').textContent = data.gas_level;
+                
+                // Update alert status
+                const alertStatus = document.querySelector('[data-sensor="alert"]');
+                if (data.alert_active) {
+                    alertStatus.textContent = 'ACTIVE';
+                    alertStatus.className = 'text-lg font-medium text-red-600';
+                } else {
+                    alertStatus.textContent = 'NORMAL';
+                    alertStatus.className = 'text-lg font-medium text-green-600';
+                }
+            }
+        })
+        .catch(error => console.log('Error fetching sensor data:', error));
+}, 10000);
 </script>
 {% endblock %}

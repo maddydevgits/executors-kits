@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Fridge Tracker{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl w-full">
+        <!-- Hero Section -->
+        <div class="text-center mb-12">
+            <div class="mx-auto h-16 w-16 sm:h-20 sm:w-20 flex items-center justify-center rounded-full bg-primary-100 mb-6">
+                <i class="fas fa-thermometer-half text-primary-600 text-2xl sm:text-3xl"></i>
+            </div>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 mb-4">
+                Smart Fridge Tracker
+            </h1>
+            <p class="text-lg sm:text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+                Monitor your fridge items, track expiry dates, and get alerts for spoiled food with our intelligent IoT system.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="{{ url_for('signup') }}" 
+                   class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                    <i class="fas fa-user-plus mr-2"></i>Get Started
+                </a>
+                <a href="{{ url_for('login') }}" 
+                   class="inline-flex items-center justify-center px-6 py-3 border border-gray-300 text-base font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Sign In
+                </a>
+            </div>
+        </div>
+
+        <!-- Features Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 mb-12">
+            <!-- RFID Tracking -->
+            <div class="bg-white rounded-lg shadow-md p-6 text-center">
+                <div class="mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-blue-100 mb-4">
+                    <i class="fas fa-tag text-blue-600 text-xl"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">RFID Tracking</h3>
+                <p class="text-gray-600 text-sm">Automatic item identification and weight monitoring using RFID tags.</p>
+            </div>
+
+            <!-- Smart Alerts -->
+            <div class="bg-white rounded-lg shadow-md p-6 text-center">
+                <div class="mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-yellow-100 mb-4">
+                    <i class="fas fa-bell text-yellow-600 text-xl"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Smart Alerts</h3>
+                <p class="text-gray-600 text-sm">Get notified about expiring items and spoiled food detection.</p>
+            </div>
+
+            <!-- Temperature Monitoring -->
+            <div class="bg-white rounded-lg shadow-md p-6 text-center">
+                <div class="mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-green-100 mb-4">
+                    <i class="fas fa-thermometer-half text-green-600 text-xl"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Environment Monitoring</h3>
+                <p class="text-gray-600 text-sm">Real-time temperature, humidity, and gas level monitoring.</p>
+            </div>
+
+            <!-- Mobile Dashboard -->
+            <div class="bg-white rounded-lg shadow-md p-6 text-center">
+                <div class="mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-purple-100 mb-4">
+                    <i class="fas fa-mobile-alt text-purple-600 text-xl"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Mobile Responsive</h3>
+                <p class="text-gray-600 text-sm">Access your fridge data anywhere with our mobile-friendly interface.</p>
+            </div>
+
+            <!-- ESP32 Integration -->
+            <div class="bg-white rounded-lg shadow-md p-6 text-center">
+                <div class="mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-red-100 mb-4">
+                    <i class="fas fa-microchip text-red-600 text-xl"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">ESP32 Integration</h3>
+                <p class="text-gray-600 text-sm">Hardware sensors connected via ESP32 microcontroller.</p>
+            </div>
+
+            <!-- Data Analytics -->
+            <div class="bg-white rounded-lg shadow-md p-6 text-center">
+                <div class="mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-indigo-100 mb-4">
+                    <i class="fas fa-chart-line text-indigo-600 text-xl"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Data Analytics</h3>
+                <p class="text-gray-600 text-sm">Track consumption patterns and optimize your food management.</p>
+            </div>
+        </div>
+
+        <!-- How It Works -->
+        <div class="bg-white rounded-lg shadow-md p-6 sm:p-8">
+            <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 text-center mb-8">How It Works</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+                <div class="text-center">
+                    <div class="mx-auto h-16 w-16 flex items-center justify-center rounded-full bg-primary-100 mb-4">
+                        <span class="text-2xl font-bold text-primary-600">1</span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2">Setup Hardware</h3>
+                    <p class="text-gray-600 text-sm">Connect ESP32 with RFID reader, weight sensor, DHT11, and gas sensor to your fridge.</p>
+                </div>
+                <div class="text-center">
+                    <div class="mx-auto h-16 w-16 flex items-center justify-center rounded-full bg-primary-100 mb-4">
+                        <span class="text-2xl font-bold text-primary-600">2</span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2">Add Items</h3>
+                    <p class="text-gray-600 text-sm">Register your food items with RFID tags and set expiry dates in the web dashboard.</p>
+                </div>
+                <div class="text-center">
+                    <div class="mx-auto h-16 w-16 flex items-center justify-center rounded-full bg-primary-100 mb-4">
+                        <span class="text-2xl font-bold text-primary-600">3</span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2">Monitor & Alert</h3>
+                    <p class="text-gray-600 text-sm">Get real-time updates and alerts for expiring items and spoiled food detection.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

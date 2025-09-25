@@ -31,8 +31,10 @@
             <div class="flex justify-between h-16">
                 <div class="flex items-center">
                     <div class="flex-shrink-0">
-                        <h1 class="text-xl font-bold text-primary-600">
-                            <i class="fas fa-thermometer-half mr-2"></i>Fridge Tracker
+                        <h1 class="text-lg sm:text-xl font-bold text-primary-600">
+                            <i class="fas fa-thermometer-half mr-1 sm:mr-2"></i>
+                            <span class="hidden sm:inline">Fridge Tracker</span>
+                            <span class="sm:hidden">FT</span>
                         </h1>
                     </div>
                     <div class="hidden md:ml-6 md:flex md:space-x-8">
@@ -45,10 +47,27 @@
                     </div>
                 </div>
                 <div class="flex items-center">
-                    <span class="text-gray-700 mr-4">Welcome, {{ session.username }}</span>
-                    <a href="{{ url_for('logout') }}" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium">
-                        <i class="fas fa-sign-out-alt mr-1"></i>Logout
+                    <span class="hidden sm:block text-gray-700 mr-4 text-sm">Welcome, {{ session.username }}</span>
+                    <a href="{{ url_for('logout') }}" class="bg-red-500 hover:bg-red-600 text-white px-3 sm:px-4 py-2 rounded-md text-xs sm:text-sm font-medium">
+                        <i class="fas fa-sign-out-alt mr-1"></i>
+                        <span class="hidden sm:inline">Logout</span>
+                        <span class="sm:hidden">Out</span>
                     </a>
+                </div>
+            </div>
+            
+            <!-- Mobile menu -->
+            <div class="md:hidden">
+                <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 border-t border-gray-200">
+                    <a href="{{ url_for('dashboard') }}" class="text-gray-900 hover:text-primary-600 block px-3 py-2 rounded-md text-base font-medium">
+                        <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                    </a>
+                    <a href="{{ url_for('add_item') }}" class="text-gray-500 hover:text-primary-600 block px-3 py-2 rounded-md text-base font-medium">
+                        <i class="fas fa-plus mr-2"></i>Add Item
+                    </a>
+                    <div class="px-3 py-2 text-sm text-gray-700">
+                        <i class="fas fa-user mr-2"></i>Welcome, {{ session.username }}
+                    </div>
                 </div>
             </div>
         </div>
@@ -82,7 +101,7 @@
     {% endwith %}
 
     <!-- Main Content -->
-    <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+    <main class="max-w-7xl mx-auto py-4 sm:py-6 px-4 sm:px-6 lg:px-8">
         {% block content %}{% endblock %}
     </main>
 

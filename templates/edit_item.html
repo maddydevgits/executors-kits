@@ -3,17 +3,17 @@
 {% block title %}Edit Item - Fridge Tracker{% endblock %}
 
 {% block content %}
-<div class="max-w-2xl mx-auto">
+<div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="bg-white shadow rounded-lg">
         <div class="px-4 py-5 sm:p-6">
-            <h1 class="text-2xl font-bold text-gray-900 mb-6">
+            <h1 class="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6">
                 <i class="fas fa-edit mr-2 text-primary-600"></i>Edit Item
             </h1>
             
-            <form method="POST" class="space-y-6">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <form method="POST" class="space-y-4 sm:space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                     <!-- Item Name -->
-                    <div class="md:col-span-2">
+                    <div class="sm:col-span-2">
                         <label for="name" class="block text-sm font-medium text-gray-700">Item Name</label>
                         <input type="text" id="name" name="name" value="{{ item.name }}" required
                                class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
@@ -71,9 +71,9 @@
                 </div>
 
                 <!-- Current Status Display -->
-                <div class="bg-gray-50 rounded-md p-4">
+                <div class="bg-gray-50 rounded-md p-4 sm:col-span-2">
                     <h3 class="text-sm font-medium text-gray-900 mb-2">Current Status</h3>
-                    <div class="grid grid-cols-2 gap-4 text-sm">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                         <div>
                             <span class="text-gray-500">Days until expiry:</span>
                             <span class="font-medium {% if item.days_until_expiry < 0 %}text-red-600{% elif item.days_until_expiry <= 3 %}text-yellow-600{% else %}text-green-600{% endif %}">
@@ -88,13 +88,13 @@
                 </div>
 
                 <!-- Form Actions -->
-                <div class="flex justify-end space-x-3 pt-6 border-t border-gray-200">
+                <div class="flex flex-col sm:flex-row justify-end gap-3 pt-4 sm:pt-6 border-t border-gray-200">
                     <a href="{{ url_for('dashboard') }}" 
-                       class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                       class="inline-flex items-center justify-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
                         <i class="fas fa-times mr-2"></i>Cancel
                     </a>
                     <button type="submit" 
-                            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                            class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
                         <i class="fas fa-save mr-2"></i>Update Item
                     </button>
                 </div>
